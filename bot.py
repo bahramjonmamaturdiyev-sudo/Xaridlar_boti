@@ -471,13 +471,28 @@ async def text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
+    if pending["step"] == "unit":
+        unit = update.message.text.strip()
+
+        if not unit:
+            await update.message.reply_text("O‘lchov birligini kiriting.")
+            return
+
+        pending["unit"] = unit
+        pending["step"] = "price"
+
+        await update.message.reply_text(
+            "Birlik narxini so‘mda kiriting.\nMasalan: 12000"
+        )
+        return
+
     try:
         value = float(update.message.text.replace(",", "."))
         if value <= 0:
             raise ValueError
     except ValueError:
         await update.message.reply_text(
-            "Iltimos, musbat son kiriting. Masalan: 2 yoki 1.5"
+            "Iltimos, musbat son kiriting."
         )
         return
 
@@ -520,17 +535,7 @@ async def text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"✅ {pending['name']} qo‘shildi!\n\n"
             f"Miqdor: {quantity:g} {pending['unit']}\n"
             f"Narxi: {price:,.0f} so‘m\n"
-            f"Jami: {total:,.0f} so‘m\n\n"
-            "Keyingi mahsulotni tanlang yoki TAYYOR tugmasini bosing."
-        )
-
-    elif pending["step"] == "unit":
-        pending["unit"] = update.message.text.strip()
-        pending["step"] = "price"
-
-        await update.message.reply_text(
-            "Birlik narxini so‘mda kiriting.\n"
-            "Masalan: 12000"
+            f"Jami: {total:,.0f} so‘m"
         )
 
 
